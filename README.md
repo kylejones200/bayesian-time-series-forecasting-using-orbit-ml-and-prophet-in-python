@@ -1,13 +1,47 @@
-# Bayesian Time Series Forecasting using Orbit ML and Prophet in Python
+# Bayesian Forecasting with Orbit-ML and Prophet
 
-**Published:** 2025-01-31
-**Medium:** [https://medium.com/@kyle-t-jones/bayesian-time-series-forecasting-using-orbit-ml-and-prophet-in-python-181077b3b388](https://medium.com/@kyle-t-jones/bayesian-time-series-forecasting-using-orbit-ml-and-prophet-in-python-181077b3b388)
+This project demonstrates Bayesian forecasting techniques using Orbit-ML and Prophet.
 
-## About
+## Project Structure
 
-Place the code for this article in this repository.
-The original article export is saved as `article.md`.
+```
+.
+├── README.md           # This file
+├── main.py            # Main entry point
+├── config.yaml        # Configuration file
+├── requirements.txt   # Python dependencies
+├── src/               # Core functions
+│   ├── core.py        # Forecasting functions
+│   └── plotting.py    # Tufte-style plotting utilities
+├── tests/             # Unit tests
+├── data/              # Data files
+└── images/            # Generated plots and figures
+```
 
-## Files
+## Configuration
 
-Add your `.ipynb`, `.py`, `.yaml`, `.js`, `.ts`, or other project files here.
+Edit `config.yaml` to customize:
+- Data source or synthetic generation
+- Forecast horizon
+- Model selection (Orbit, Prophet)
+- Output settings
+
+## Bayesian Forecasting
+
+### Orbit-ML
+- Bayesian structural time series
+- Probabilistic forecasts
+- Automatic seasonality detection
+- Uncertainty quantification
+
+### Prophet
+- Additive time series model
+- Handles holidays and events
+- Robust to missing data
+- Fast and scalable
+
+## Caveats
+
+- By default, generates synthetic time series data.
+- Full implementations require orbit-ml and prophet packages.
+- Model performance depends on data characteristics.
