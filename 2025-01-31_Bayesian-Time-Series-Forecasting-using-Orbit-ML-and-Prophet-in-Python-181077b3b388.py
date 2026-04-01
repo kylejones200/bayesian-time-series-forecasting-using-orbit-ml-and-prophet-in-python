@@ -137,13 +137,13 @@ logger.info(predictions_prophet[["yhat", "yhat_lower", "yhat_upper"]].head())
 # Extract prediction intervals
 predictions[["prediction", "prediction_5", "prediction_95"]].head()
 
-Orbit Test Set Metrics:
-SMAPE: 1.2577330909302515
-RMSE: 99.90859640412387
+# Orbit Test Set Metrics:
+# SMAPE: 1.2577330909302515
+# RMSE: 99.90859640412387
 
-Prophet Test Set Metrics:
-SMAPE: 0.6695273556170346
-RMSE: 64.91185978677316
+# Prophet Test Set Metrics:
+# SMAPE: 0.6695273556170346
+# RMSE: 64.91185978677316
 
 
 # Prophet / Orbit
