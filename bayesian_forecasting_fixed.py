@@ -8,6 +8,12 @@ import statsmodels.api as sm
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import mean_absolute_error
 
+import logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 np.random.seed(42)
 
 plt.rcParams.update({'font.family': 'serif','axes.spines.top': False,'axes.spines.right': False,'axes.linewidth': 0.8})
@@ -63,8 +69,8 @@ def main():
     cfg = Config()
     s = load_series(cfg)
     ets_metrics, arima_metrics, last = rolling_origin_eval(s, horizon=cfg.horizon, n_splits=cfg.n_splits)
-    print("ETS mean MAE:", float(np.mean([m['mae'] for m in ets_metrics])))
-    print("SARIMAX mean MAE:", float(np.mean([m['mae'] for m in arima_metrics])))
+    logger.info("ETS mean MAE:", float(np.mean([m['mae'] for m in ets_metrics])))
+    logger.info("SARIMAX mean MAE:", float(np.mean([m['mae'] for m in arima_metrics])))
     if last:
         tr_idx, tr_vals, te_idx, te_vals, ets_vals, arima_vals = last
         plt.figure(figsize=(9, 4))

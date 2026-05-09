@@ -47,7 +47,7 @@ def main():
     else:
         raise ValueError("No data source specified")
     
-                train_size = int(len(data) * config['model']['train_size'])
+    train_size = int(len(data) * config['model']['train_size'])
     train_data = data[:train_size]
     test_data = data[train_size:train_size + config['model']['forecast_horizon']]
     

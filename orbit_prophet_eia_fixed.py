@@ -6,6 +6,12 @@ from dataclasses import dataclass
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import mean_absolute_error
 
+import logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 # Prophet / Orbit
 from prophet import Prophet
 import cmdstanpy
@@ -130,7 +136,7 @@ def main():
     results["Orbit DLT mean MAE"] = o_mae
     preds["Orbit DLT"] = (o_true, o_pred)
 
-    print("\n".join(f"{k}: {v}" for k, v in results.items()))
+    logger.info("\n".join(f"{k}: {v}" for k, v in results.items()))
 
     plt.figure(figsize=(9, 4))
     plt.plot(df["date"], df["value"], label="history", alpha=0.6)
