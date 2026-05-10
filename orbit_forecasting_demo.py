@@ -195,48 +195,49 @@ def plot_forecast_custom(
         output_path: Optional path to save figure
     """
     
-    fig, ax = plt.subplots(figsize=(12, 6))
+    if plot:
+        fig, ax = plt.subplots(figsize=(12, 6))
     
     # Plot actual values
-    ax.plot(
-        data["date"],
-        data["value"],
-        label="Actual",
-        color="#4A90A4",
-        linewidth=1.2
-    )
-    
-    # Plot predictions
-    ax.plot(
-        predictions["date"],
-        predictions["prediction"],
-        label="Forecast",
-        color="#D4A574",
-        linewidth=1.2,
-        linestyle="--"
-    )
-    
-    # Plot prediction intervals if available
-    if "prediction_5" in predictions.columns and "prediction_95" in predictions.columns:
-        ax.fill_between(
-            predictions["date"],
-            predictions["prediction_5"],
-            predictions["prediction_95"],
-            alpha=0.2,
-            color="#8B6F9E",
-            label="95% Prediction Interval"
+        ax.plot(
+            data["date"],
+            data["value"],
+            label="Actual",
+            color="#4A90A4",
+            linewidth=1.2
         )
     
-    ax.set_xlabel("Date")
-    ax.set_ylabel("Value")
-    ax.legend(loc='best')
+    # Plot predictions
+        ax.plot(
+            predictions["date"],
+            predictions["prediction"],
+            label="Forecast",
+            color="#D4A574",
+            linewidth=1.2,
+            linestyle="--"
+        )
     
-    if output_path:
-        plt.savefig(output_path, dpi=100, bbox_inches="tight")
-        plt.close()
-    else:
-        plt.tight_layout()
-        plt.show()
+    # Plot prediction intervals if available
+        if "prediction_5" in predictions.columns and "prediction_95" in predictions.columns:
+            ax.fill_between(
+                predictions["date"],
+                predictions["prediction_5"],
+                predictions["prediction_95"],
+                alpha=0.2,
+                color="#8B6F9E",
+                label="95% Prediction Interval"
+            )
+    
+        ax.set_xlabel("Date")
+        ax.set_ylabel("Value")
+        ax.legend(loc='best')
+    
+        if output_path:
+            plt.savefig(output_path, dpi=100, bbox_inches="tight")
+            plt.close()
+        else:
+            plt.tight_layout()
+            plt.show()
 
 # ============================================================================
 # Demonstration Functions
@@ -338,7 +339,7 @@ def demo_external_regressors(data: pd.DataFrame, output_dir: Path) -> None:
         output_path=output_dir / "dlt_regressors_forecast.png"
     )
 
-def compare_models(data: pd.DataFrame, output_dir: Path) -> None:
+def compare_models(data: pd.DataFrame, output_dir: Path, plot: bool = False) -> None:
     """Compare different model configurations."""
     logging.info("Model Comparison")
     
@@ -367,33 +368,34 @@ def compare_models(data: pd.DataFrame, output_dir: Path) -> None:
         logging.info(f"{name:<20} {metrics['smape']:<15.4f} {metrics['rmse']:<15.4f}")
     
     # Plot comparison
-    fig, ax = plt.subplots(figsize=(12, 6))
+    if plot:
+        fig, ax = plt.subplots(figsize=(12, 6))
     
-    ax.plot(
-        data["date"],
-        data["value"],
-        label="Actual",
-        color="#4A90A4",
-        linewidth=1.5
-    )
-    
-    colors = ["#D4A574", "#8B6F9E", "#E8A87C"]
-    for i, (name, pred) in enumerate(predictions_dict.items()):
         ax.plot(
-            pred["date"],
-            pred["prediction"],
-            label=name,
-            color=colors[i % len(colors)],
-            linewidth=1.2,
-            linestyle="--"
+            data["date"],
+            data["value"],
+            label="Actual",
+            color="#4A90A4",
+            linewidth=1.5
         )
     
-    ax.set_xlabel("Date")
-    ax.set_ylabel("Value")
-    ax.legend(loc='best')
+        colors = ["#D4A574", "#8B6F9E", "#E8A87C"]
+        for i, (name, pred) in enumerate(predictions_dict.items()):
+            ax.plot(
+                pred["date"],
+                pred["prediction"],
+                label=name,
+                color=colors[i % len(colors)],
+                linewidth=1.2,
+                linestyle="--"
+            )
     
-    plt.savefig(output_dir / "model_comparison.png", dpi=100, bbox_inches="tight")
-    plt.close()
+        ax.set_xlabel("Date")
+        ax.set_ylabel("Value")
+        ax.legend(loc='best')
+    
+        plt.savefig(output_dir / "model_comparison.png", dpi=100, bbox_inches="tight")
+        plt.close()
 
 # ============================================================================
 # Main Execution

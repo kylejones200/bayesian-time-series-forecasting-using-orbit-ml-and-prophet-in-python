@@ -229,7 +229,7 @@ def rolling_origin_orbit(df: pd.DataFrame, cfg: Config):
     return np.mean(maes), (last_true, last_pred)
 
 
-def main():
+def main(plot: bool = False):
     cfg = Config()
     ensure_cmdstan()
     df = load_df(cfg)
@@ -245,12 +245,13 @@ def main():
 
     logger.info("\n".join(f"{k}: {v}" for k,v in results.items()))
 
-    plt.figure(figsize=(9,4))
-    plt.plot(df['date'], df['value'], label='history', alpha=0.6)
-    for name,(yt,yp) in preds.items():
-        plt.plot(yp.index, yp.values, label=f"{name} last fold")
-    plt.legend()
-    save_fig("eia_orbit_prophet_last_fold.png")
+    if plot:
+        plt.figure(figsize=(9,4))
+        plt.plot(df['date'], df['value'], label='history', alpha=0.6)
+        for name,(yt,yp) in preds.items():
+            plt.plot(yp.index, yp.values, label=f"{name} last fold")
+        plt.legend()
+        save_fig("eia_orbit_prophet_last_fold.png")
 
 if __name__ == "__main__":
     main()

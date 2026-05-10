@@ -33,17 +33,18 @@ def calculate_forecast_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict:
 def plot_forecast_comparison(actual: np.ndarray, orbit_pred: np.ndarray,
                             prophet_pred: np.ndarray, title: str, output_path: Path):
     """Plot forecast comparison """
-    fig, ax = plt.subplots(figsize=(10, 6))
+                            if plot:
+        fig, ax = plt.subplots(figsize=(10, 6))
     
-    time = np.arange(len(actual))
-    ax.plot(time, actual, label="Actual", color="#4A90A4", linewidth=1.2)
-    ax.plot(time, orbit_pred, label="Orbit", color="#D4A574", linewidth=1.2, linestyle='--')
-    ax.plot(time, prophet_pred, label="Prophet", color="#8B6F9E", linewidth=1.2, linestyle='--')
+        time = np.arange(len(actual))
+        ax.plot(time, actual, label="Actual", color="#4A90A4", linewidth=1.2)
+        ax.plot(time, orbit_pred, label="Orbit", color="#D4A574", linewidth=1.2, linestyle='--')
+        ax.plot(time, prophet_pred, label="Prophet", color="#8B6F9E", linewidth=1.2, linestyle='--')
     
-    ax.set_xlabel("Time")
-    ax.set_ylabel("Value")
-    ax.legend(loc='best')
+        ax.set_xlabel("Time")
+        ax.set_ylabel("Value")
+        ax.legend(loc='best')
     
-    plt.savefig(output_path, dpi=100, bbox_inches="tight")
-    plt.close()
+        plt.savefig(output_path, dpi=100, bbox_inches="tight")
+        plt.close()
 

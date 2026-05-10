@@ -65,7 +65,7 @@ def rolling_origin_eval(series: pd.Series, horizon: int, n_splits: int):
     return ets_metrics, arima_metrics, last_plot
 
 
-def main():
+def main(plot: bool = False):
     cfg = Config()
     s = load_series(cfg)
     ets_metrics, arima_metrics, last = rolling_origin_eval(s, horizon=cfg.horizon, n_splits=cfg.n_splits)
@@ -73,14 +73,15 @@ def main():
     logger.info("SARIMAX mean MAE:", float(np.mean([m['mae'] for m in arima_metrics])))
     if last:
         tr_idx, tr_vals, te_idx, te_vals, ets_vals, arima_vals = last
-        plt.figure(figsize=(9, 4))
-        plt.plot(tr_idx, tr_vals, label="Train")
-        plt.plot(te_idx, te_vals, label="Test")
-        plt.plot(te_idx, ets_vals, label="ETS Forecast", linestyle='--')
-        plt.plot(te_idx, arima_vals, label="SARIMAX Forecast", linestyle=':')
-        plt.legend(); plt.title("Rolling-Origin Comparison (last fold)")
-        plt.xlabel("Time"); plt.ylabel("Value")
-        save_fig("bayesian_like_last_fold.png")
+    if plot:
+            plt.figure(figsize=(9, 4))
+            plt.plot(tr_idx, tr_vals, label="Train")
+            plt.plot(te_idx, te_vals, label="Test")
+            plt.plot(te_idx, ets_vals, label="ETS Forecast", linestyle='--')
+            plt.plot(te_idx, arima_vals, label="SARIMAX Forecast", linestyle=':')
+            plt.legend(); plt.title("Rolling-Origin Comparison (last fold)")
+            plt.xlabel("Time"); plt.ylabel("Value")
+            save_fig("bayesian_like_last_fold.png")
 
 if __name__ == "__main__":
     main()
