@@ -12,6 +12,7 @@ from pathlib import Path
 from prophet import Prophet
 from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import TimeSeriesSplit
+import signalplot
 import cmdstanpy
 import logging
 import matplotlib.pyplot as plt
@@ -149,11 +150,8 @@ predictions[["prediction", "prediction_5", "prediction_95"]].head()
 # Prophet / Orbit
 
 np.random.seed(42)
-plt.rcParams.update({
-    'axes.grid': False,'font.family': 'serif','axes.spines.top': False,'axes.spines.right': False,'axes.linewidth': 0.8})
+signalplot.apply(font_family='serif')
 
-def save_fig(path: str):
-    plt.tight_layout(); plt.savefig(path, bbox_inches='tight'); plt.close()
 
 @dataclass
 class Config:
@@ -251,7 +249,7 @@ def main(plot: bool = False):
         for name,(yt,yp) in preds.items():
             plt.plot(yp.index, yp.values, label=f"{name} last fold")
         plt.legend()
-        save_fig("eia_orbit_prophet_last_fold.png")
+        signalplot.save("eia_orbit_prophet_last_fold.png")
 
 if __name__ == "__main__":
     main()

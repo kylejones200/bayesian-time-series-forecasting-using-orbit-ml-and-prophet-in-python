@@ -1,3 +1,4 @@
+import signalplot
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -16,10 +17,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 np.random.seed(42)
 
-plt.rcParams.update({'font.family': 'serif','axes.spines.top': False,'axes.spines.right': False,'axes.linewidth': 0.8})
+signalplot.apply(font_family='serif')
 
-def save_fig(path: str):
-    plt.tight_layout(); plt.savefig(path, bbox_inches='tight'); plt.close()
 
 @dataclass
 class Config:
@@ -81,7 +80,7 @@ def main(plot: bool = False):
             plt.plot(te_idx, arima_vals, label="SARIMAX Forecast", linestyle=':')
             plt.legend(); plt.title("Rolling-Origin Comparison (last fold)")
             plt.xlabel("Time"); plt.ylabel("Value")
-            save_fig("bayesian_like_last_fold.png")
+            signalplot.save("bayesian_like_last_fold.png")
 
 if __name__ == "__main__":
     main()
