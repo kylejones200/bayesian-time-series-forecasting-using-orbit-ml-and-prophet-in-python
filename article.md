@@ -4,7 +4,7 @@ Orbit is an open-source Python package developed by Uber for Bayesian time serie
 
 ### Bayesian Time Series Forecasting using Orbit-ML and Prophet in Python 
 
-**Orbit** is an open-source Python package developed by Uber for Bayesian time series forecasting. It is designed to handle real-world forecasting scenarios with features like trend analysis, seasonality modeling, and uncertainty quantification. Orbit supports models like the Bayesian Structural Time Series (BSTS) and Generalized Additive Models (GAM), making it versatile for a variety of time series problems.
+Orbit is an open-source Python package developed by Uber for Bayesian time series forecasting. It is designed to handle real-world forecasting scenarios with features like trend analysis, seasonality modeling, and uncertainty quantification. Orbit supports models like the Bayesian Structural Time Series (BSTS) and Generalized Additive Models (GAM), making it versatile for a variety of time series problems.
 
 > *I originally built this with Facebook's Prophet. Since then, I
 > learned a lot about the limits to Prophet and I would not recommend it
