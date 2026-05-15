@@ -16,10 +16,8 @@ Date: 2025-01-31
 
 import logging
 from pathlib import Path
-from typing import Optional, Dict, Any, Tuple
 
 import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
 
 from orbit.models import DLT, KTR
@@ -53,8 +51,8 @@ def train_dlt_model(
     data: pd.DataFrame,
     seasonality: int = 52,
     damped: bool = False,
-    regressor_col: Optional[list] = None
-) -> Tuple[DLT, pd.DataFrame]:
+    regressor_col: list | None = None
+) -> tuple[DLT, pd.DataFrame]:
     """
     Train a DLT (Dynamic Linear Trend) model.
     
@@ -84,7 +82,7 @@ def train_ktr_model(
     data: pd.DataFrame,
     seasonality: int = 52,
     level_knot_prior: float = 0.5
-) -> Tuple[KTR, pd.DataFrame]:
+) -> tuple[KTR, pd.DataFrame]:
     """
     Train a KTR (Kernel Trend Regression) model.
     
@@ -115,7 +113,7 @@ def train_ktr_model(
 def evaluate_forecast(
     true_values: pd.Series,
     predicted_values: pd.Series
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Calculate forecast evaluation metrics.
     
@@ -134,7 +132,7 @@ def evaluate_forecast(
         'rmse': rmse_value
     }
 
-def log_metrics(metrics: Dict[str, float], model_name: str) -> None:
+def log_metrics(metrics: dict[str, float], model_name: str) -> None:
     """
     Log forecast metrics.
     
@@ -154,7 +152,7 @@ def plot_forecast_with_intervals(
     data: pd.DataFrame,
     predictions: pd.DataFrame,
     title: str = "Orbit Forecast",
-    output_path: Optional[Path] = None
+    output_path: Path | None = None
 ) -> None:
     """
     Plot forecast with prediction intervals using Orbit's built-in plotting.
@@ -183,7 +181,7 @@ def plot_forecast_custom(
     data: pd.DataFrame,
     predictions: pd.DataFrame,
     title: str = "Orbit Forecast",
-    output_path: Optional[Path] = None
+    output_path: Path | None = None
 ) -> None:
     """
     Plot forecast with custom formatting.
@@ -315,7 +313,7 @@ def demo_external_regressors(data: pd.DataFrame, output_dir: Path) -> None:
         1 if i % 12 < 3 else 0 for i in range(len(data_with_regressor))
     ]
     
-    logging.info(f"Added 'recession' regressor (simulated)")
+    logging.info("Added 'recession' regressor (simulated)")
     logging.info(f"Recession periods: {data_with_regressor['recession'].sum()}")
     
     model, predictions = train_dlt_model(

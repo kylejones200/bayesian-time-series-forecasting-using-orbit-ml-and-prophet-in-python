@@ -18,7 +18,7 @@ def load_config(config_path: Path = None) -> dict:
     if config_path is None:
         config_path = Path(__file__).parent / 'config.yaml'
     
-    with open(config_path, 'r') as f:
+    with open(config_path) as f:
         return yaml.safe_load(f)
 
 def main():
@@ -68,11 +68,11 @@ def main():
         orbit_metrics = calculate_forecast_metrics(test_data.values, orbit_pred)
         prophet_metrics = calculate_forecast_metrics(test_data.values, prophet_pred)
         
-        logging.info(f"\nOrbit Metrics:")
+        logging.info("\nOrbit Metrics:")
         logging.info(f"  RMSE: {orbit_metrics['rmse']:.4f}")
         logging.info(f"  MAPE: {orbit_metrics['mape']:.2f}%")
         
-        logging.info(f"\nProphet Metrics:")
+        logging.info("\nProphet Metrics:")
         logging.info(f"  RMSE: {prophet_metrics['rmse']:.4f}")
         logging.info(f"  MAPE: {prophet_metrics['mape']:.2f}%")
         
