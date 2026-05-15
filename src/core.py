@@ -33,7 +33,7 @@ def calculate_forecast_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict:
 def plot_forecast_comparison(actual: np.ndarray, orbit_pred: np.ndarray,
                             prophet_pred: np.ndarray, title: str, output_path: Path):
     """Plot forecast comparison """
-                            if plot:
+    if plot:
         fig, ax = plt.subplots(figsize=(10, 6))
     
         time = np.arange(len(actual))
