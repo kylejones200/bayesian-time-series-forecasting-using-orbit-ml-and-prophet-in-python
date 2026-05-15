@@ -149,7 +149,6 @@ predictions[["prediction", "prediction_5", "prediction_95"]].head()
 
 # Prophet / Orbit
 
-np.random.seed(42)
 signalplot.apply(font_family='serif')
 
 
@@ -228,6 +227,7 @@ def rolling_origin_orbit(df: pd.DataFrame, cfg: Config):
 
 
 def main(plot: bool = False):
+    np.random.seed(42)
     cfg = Config()
     ensure_cmdstan()
     df = load_df(cfg)
