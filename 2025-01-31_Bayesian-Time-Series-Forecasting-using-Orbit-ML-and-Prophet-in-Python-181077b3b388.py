@@ -226,7 +226,7 @@ def rolling_origin_prophet(df: pd.DataFrame, cfg: Config):
         fcst = m.predict(future)
         yhat = fcst["yhat"].values
         mae = mean_absolute_error(df_te["value"].values, yhat)
-        pd.concat([maes, mae])
+        maes.append(mae)
         last_true = df_te.set_index("date")["value"]
         last_pred = pd.Series(yhat, index=df_te["date"])
     return np.mean(maes), (last_true, last_pred)
@@ -251,7 +251,7 @@ def rolling_origin_orbit(df: pd.DataFrame, cfg: Config):
         fcst = dlt.predict(df=df_te)
         yhat = fcst["prediction"].values
         mae = mean_absolute_error(df_te["value"].values, yhat)
-        pd.concat([maes, mae])
+        maes.append(mae)
         last_true = df_te.set_index("date")["value"]
         last_pred = pd.Series(yhat, index=df_te["date"])
     return np.mean(maes), (last_true, last_pred)

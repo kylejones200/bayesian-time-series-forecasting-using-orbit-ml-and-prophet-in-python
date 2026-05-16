@@ -954,7 +954,7 @@ bayesian_arima(df)
 # === Bayesian ARIMA with Proper Alignment ===
 def bayesian_arima(df, forecast_horizon=25):
     # Prepare TimeSeriesSplit to hold out the last 25 values
-    tscv = TimeSeriesSplit(n_splits=3)
+    tscv = TimeSeriesSplit(n_splits=config.get('cv', {}).get('n_splits', 5))
     y = df["values"].values
 
     # Split the data, holding out the last 25 values
