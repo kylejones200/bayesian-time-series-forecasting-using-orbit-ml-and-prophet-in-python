@@ -191,49 +191,50 @@ def plot_forecast_custom(
         title: Plot title
         output_path: Optional path to save figure
     """
+    if not plot:
+        return
 
-    if plot:
-        fig, ax = plt.subplots(figsize=(12, 6))
+    fig, ax = plt.subplots(figsize=(12, 6))
 
-        # Plot actual values
-        ax.plot(
-            data["date"], data["value"], label="Actual", color="#4A90A4", linewidth=1.2
-        )
+    # Plot actual values
+    ax.plot(
+        data["date"], data["value"], label="Actual", color="#4A90A4", linewidth=1.2
+    )
 
-        # Plot predictions
-        ax.plot(
+    # Plot predictions
+    ax.plot(
+        predictions["date"],
+        predictions["prediction"],
+        label="Forecast",
+        color="#D4A574",
+        linewidth=1.2,
+        linestyle="--",
+    )
+
+    # Plot prediction intervals if available
+    if (
+        "prediction_5" in predictions.columns
+        and "prediction_95" in predictions.columns
+    ):
+        ax.fill_between(
             predictions["date"],
-            predictions["prediction"],
-            label="Forecast",
-            color="#D4A574",
-            linewidth=1.2,
-            linestyle="--",
+            predictions["prediction_5"],
+            predictions["prediction_95"],
+            alpha=0.2,
+            color="#8B6F9E",
+            label="95% Prediction Interval",
         )
 
-        # Plot prediction intervals if available
-        if (
-            "prediction_5" in predictions.columns
-            and "prediction_95" in predictions.columns
-        ):
-            ax.fill_between(
-                predictions["date"],
-                predictions["prediction_5"],
-                predictions["prediction_95"],
-                alpha=0.2,
-                color="#8B6F9E",
-                label="95% Prediction Interval",
-            )
+    ax.set_xlabel("Date")
+    ax.set_ylabel("Value")
+    ax.legend(loc="best")
 
-        ax.set_xlabel("Date")
-        ax.set_ylabel("Value")
-        ax.legend(loc="best")
-
-        if output_path:
-            plt.savefig(output_path, dpi=100, bbox_inches="tight")
-            plt.close()
-        else:
-            plt.tight_layout()
-            plt.show()
+    if output_path:
+        plt.savefig(output_path, dpi=100, bbox_inches="tight")
+        plt.close()
+    else:
+        plt.tight_layout()
+        plt.show()
 
 
 # ============================================================================

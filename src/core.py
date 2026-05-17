@@ -37,31 +37,33 @@ def plot_forecast_comparison(
     output_path: Path,
 ):
     """Plot forecast comparison"""
-    if plot:
-        fig, ax = plt.subplots(figsize=(10, 6))
+    if not plot:
+        return
 
-        time = np.arange(len(actual))
-        ax.plot(time, actual, label="Actual", color="#4A90A4", linewidth=1.2)
-        ax.plot(
-            time,
-            orbit_pred,
-            label="Orbit",
-            color="#D4A574",
-            linewidth=1.2,
-            linestyle="--",
-        )
-        ax.plot(
-            time,
-            prophet_pred,
-            label="Prophet",
-            color="#8B6F9E",
-            linewidth=1.2,
-            linestyle="--",
-        )
+    fig, ax = plt.subplots(figsize=(10, 6))
 
-        ax.set_xlabel("Time")
-        ax.set_ylabel("Value")
-        ax.legend(loc="best")
+    time = np.arange(len(actual))
+    ax.plot(time, actual, label="Actual", color="#4A90A4", linewidth=1.2)
+    ax.plot(
+        time,
+        orbit_pred,
+        label="Orbit",
+        color="#D4A574",
+        linewidth=1.2,
+        linestyle="--",
+    )
+    ax.plot(
+        time,
+        prophet_pred,
+        label="Prophet",
+        color="#8B6F9E",
+        linewidth=1.2,
+        linestyle="--",
+    )
 
-        plt.savefig(output_path, dpi=100, bbox_inches="tight")
-        plt.close()
+    ax.set_xlabel("Time")
+    ax.set_ylabel("Value")
+    ax.legend(loc="best")
+
+    plt.savefig(output_path, dpi=100, bbox_inches="tight")
+    plt.close()

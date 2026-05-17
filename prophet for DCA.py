@@ -12,7 +12,7 @@ import pandas as pd
 
 # --- code cell ---
 
-df = pd.read_excel("/Users/jnesnky/AMBER ELIZABETH  9-4H.xlsx")
+df = pd.read_excel("data/AMBER ELIZABETH  9-4H.xlsx")
 
 
 # --- code cell ---

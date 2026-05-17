@@ -1,16 +1,12 @@
-"""Generated from Jupyter notebook: Orbit for Bayesian Time Series Forecasting in Python
+"""Orbit for Bayesian Time Series Forecasting in Python.
 
-Magics and shell lines are commented out. Run with a normal Python interpreter."""
-
-
-# --- code cell ---
-
-# !pip install orbit-ml  # Jupyter-only
-
-
-# --- code cell ---
+Run with a normal Python interpreter. Install orbit-ml first: pip install orbit-ml
+"""
 
 import pandas as pd
+from orbit.diagnostics.metrics import rmse, smape
+from orbit.diagnostics.plot import plot_predicted_data
+from orbit.models import DLT, KTR
 from orbit.utils.dataset import load_iclaims
 
 
@@ -22,12 +18,6 @@ def main():
 
     print(data.head())
 
-
-    # --- code cell ---
-
-    from orbit.diagnostics.plot import plot_predicted_data
-    from orbit.models import DLT
-
     # Initialize the DLT model
     model = DLT(
         response_col="value",
@@ -38,9 +28,6 @@ def main():
     # Fit the model
     model.fit(train_df=data)
 
-
-    # --- code cell ---
-
     # Predict future values
     predictions = model.predict(df=data)
 
@@ -49,14 +36,8 @@ def main():
         data, predictions, date_col="date", actual_col="value", pred_col="prediction"
     )
 
-
-    # --- code cell ---
-
     # Extract prediction intervals
-    predictions[["prediction", "prediction_5", "prediction_95"]].head()
-
-
-    # --- code cell ---
+    print(predictions[["prediction", "prediction_5", "prediction_95"]].head())
 
     # Initialize a model with custom parameters
     model = DLT(
@@ -67,11 +48,6 @@ def main():
     )
     model.fit(train_df=data)
 
-
-    # --- code cell ---
-
-    from orbit.models import KTR
-
     # Use Kernel Trend Regression (KTR) with custom priors
     model = KTR(
         response_col="value",
@@ -81,19 +57,11 @@ def main():
     )
     model.fit(train_df=data)
 
-
-    # --- code cell ---
-
-    from orbit.diagnostics.metrics import rmse, smape
-
     # Calculate SMAPE and RMSE
     true_values = data["value"]
     predicted_values = predictions["prediction"]
     print("SMAPE:", smape(true_values, predicted_values))
     print("RMSE:", rmse(true_values, predicted_values))
-
-
-    # --- code cell ---
 
     # Add external regressors (e.g., economic indicators)
     data["recession"] = [
