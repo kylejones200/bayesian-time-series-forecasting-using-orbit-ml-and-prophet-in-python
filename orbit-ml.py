@@ -2,70 +2,49 @@
 
 Magics and shell lines are commented out. Run with a normal Python interpreter."""
 
-
-# --- code cell ---
-
 import pandas as pd
+from cmdstanpy import install_cmdstan
+from orbit.diagnostics.metrics import rmse, smape
+from orbit.diagnostics.plot import plot_predicted_data
+from orbit.models import DLT, KTR
 from orbit.utils.dataset import load_iclaims
 
 
-def main():
-    # Load sample data
+def load_sample_data() -> None:
     df = load_iclaims()
+
     df["week"] = pd.to_datetime(df["week"])
+
     df = df.rename(columns={"week": "date", "claims": "value"})
 
     print(df.head())
 
 
-    # --- code cell ---
+def initialize_the_dlt_model() -> None:
+    model = DLT(response_col="value", date_col="date", seasonality=52)
 
-    from orbit.diagnostics.plot import plot_predicted_data
-    from orbit.models import DLT
-
-    # Initialize the DLT model
-    model = DLT(
-        response_col="value",
-        date_col="date",
-        seasonality=52,  # Weekly seasonality
-    )
-
-    # Fit the model
     model.fit(df)
 
 
-    # --- code cell ---
-
-    import pandas as pd
-    from orbit.diagnostics.plot import plot_predicted_data
-    from orbit.models import DLT
-    from orbit.utils.dataset import load_iclaims
-
-    # Load sample data
+def load_sample_data_2() -> None:
     df = load_iclaims()
+
     df["week"] = pd.to_datetime(df["week"])
+
     df = df.rename(columns={"week": "date", "claims": "value"})
 
     print(df.head())
 
-    # Split data into train and test
-    train_df = df.iloc[:-20]  # Use all but the last 20 rows for training
-    test_df = df.iloc[-20:]  # Use the last 20 rows for testing
+    train_df = df.iloc[:-20]
 
-    # Initialize the DLT model
-    model = DLT(
-        response_col="value",
-        date_col="date",
-        seasonality=52,  # Weekly seasonality
-    )
+    test_df = df.iloc[-20:]
 
-    # Fit the model
+    model = DLT(response_col="value", date_col="date", seasonality=52)
+
     model.fit(df=train_df)
 
-    # Make predictions
     forecast = model.predict(df=test_df)
 
-    # Plot actual vs predicted values
     plot_predicted_data(
         training_actual_df=train_df,
         predicted_df=forecast,
@@ -76,80 +55,70 @@ def main():
     )
 
 
-    # --- code cell ---
-
-    from cmdstanpy import install_cmdstan
-
-    # Install or overwrite the existing installation
+def install_or_overwrite_the_existing_installation() -> None:
     install_cmdstan(overwrite=True)
 
 
-    # --- code cell ---
-
-    # Predict future values
+def predict_future_values() -> None:
     predictions = model.predict(df=data)
 
-    # Plot the predicted data
     plot_predicted_data(
         data, predictions, date_col="date", actual_col="value", pred_col="prediction"
     )
 
 
-    # --- code cell ---
-
-    # Extract prediction intervals
+def extract_prediction_intervals() -> None:
     predictions[["prediction", "prediction_5", "prediction_95"]].head()
 
 
-    # --- code cell ---
+def initialize_a_model_with_custom_parameters() -> None:
+    model = DLT(response_col="value", date_col="date", seasonality=52, damped=True)
 
-    # Initialize a model with custom parameters
-    model = DLT(
-        response_col="value",
-        date_col="date",
-        seasonality=52,
-        damped=True,  # Damped trend
-    )
     model.fit(train_df=data)
 
 
-    # --- code cell ---
-
-    from orbit.models import KTR
-
-    # Use Kernel Trend Regression (KTR) with custom priors
+def use_kernel_trend_regression_ktr_with_custom_prio() -> None:
     model = KTR(
-        response_col="value",
-        date_col="date",
-        seasonality=52,
-        level_knot_prior=0.5,
+        response_col="value", date_col="date", seasonality=52, level_knot_prior=0.5
     )
+
     model.fit(train_df=data)
 
 
-    # --- code cell ---
-
-    from orbit.diagnostics.metrics import rmse, smape
-
-    # Calculate SMAPE and RMSE
+def calculate_smape_and_rmse() -> None:
     true_values = data["value"]
+
     predicted_values = predictions["prediction"]
+
     print("SMAPE:", smape(true_values, predicted_values))
+
     print("RMSE:", rmse(true_values, predicted_values))
 
 
-    # --- code cell ---
+def add_external_regressors_e_g_economic_indicators() -> None:
+    data["recession"] = [1 if x % 12 < 3 else 0 for x in range(len(data))]
 
-    # Add external regressors (e.g., economic indicators)
-    data["recession"] = [
-        1 if x % 12 < 3 else 0 for x in range(len(data))
-    ]  # Simulated example
-
-    # Initialize the model with regressors
     model = DLT(
-        response_col="value", date_col="date", seasonality=52, regressor_col=["recession"]
+        response_col="value",
+        date_col="date",
+        seasonality=52,
+        regressor_col=["recession"],
     )
+
     model.fit(train_df=data)
+
+
+def main() -> None:
+    load_sample_data()
+    initialize_the_dlt_model()
+    load_sample_data_2()
+    install_or_overwrite_the_existing_installation()
+    predict_future_values()
+    extract_prediction_intervals()
+    initialize_a_model_with_custom_parameters()
+    use_kernel_trend_regression_ktr_with_custom_prio()
+    calculate_smape_and_rmse()
+    add_external_regressors_e_g_economic_indicators()
 
 
 if __name__ == "__main__":
