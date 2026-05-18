@@ -2,6 +2,12 @@
 
 This project demonstrates Bayesian forecasting techniques using Orbit-ML and Prophet.
 
+## Business context
+
+Most time series tutorials end with a point forecast — a single line that extends past your data. That line is almost always wrong. The useful question is not "what will happen?" but "what range of outcomes should I plan for?" Bayesian forecasting answers that question by giving you a distribution of futures, not a single guess.
+
+> *I originally built this with Facebook's Prophet. Since then, I learned a lot about the limits to Prophet and I would not recommend it as a production solution. The conclusion section explains why.*
+
 ## Project Structure
 
 ```
