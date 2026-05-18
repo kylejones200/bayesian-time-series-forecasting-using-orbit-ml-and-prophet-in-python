@@ -19,7 +19,7 @@ def calculate_forecast_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict:
     mape = np.mean(np.abs((y_true - y_pred) / y_true)) * 100
     return {'mse': mse, 'mae': mae, 'rmse': np.sqrt(mse), 'mape': mape}
 
-def plot_forecast_comparison(actual: np.ndarray, orbit_pred: np.ndarray, prophet_pred: np.ndarray, title: str, output_path: Path, plot: bool = False):
+def plot_forecast_comparison(actual: np.ndarray, orbit_pred: np.ndarray, prophet_pred: np.ndarray, title: str, output_path: Path, plot: bool=False):
     """Plot forecast comparison"""
     if not plot:
         return
