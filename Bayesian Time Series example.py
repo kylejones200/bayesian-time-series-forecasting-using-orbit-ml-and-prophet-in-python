@@ -36,7 +36,9 @@ def fit_bayesian_random_walk(y):
         pm.Normal("phi", mu=0, sigma=1)  # AR coefficient (prior; unused in GRW spec)
         sigma = pm.HalfNormal("sigma", sigma=1)
         init_dist = pm.Normal.dist(0, 10)
-        y_obs = pm.GaussianRandomWalk("y_obs", sigma=sigma, init_dist=init_dist, shape=n)
+        y_obs = pm.GaussianRandomWalk(
+            "y_obs", sigma=sigma, init_dist=init_dist, shape=n
+        )
         pm.Normal("y_like", mu=y_obs, sigma=sigma, observed=y)
         trace = pm.sample(1000, tune=1000, return_inferencedata=True, cores=1)
     return model, trace
@@ -58,10 +60,8 @@ def prepare_posterior_samples(posterior_predictive, var_name="y_like"):
     """Extract posterior predictive draws as (num_samples, num_time_points)."""
     posterior_samples = posterior_predictive.posterior_predictive[var_name].values
     print(f"Original shape of posterior_samples: {posterior_samples.shape}")
-
     posterior_samples = posterior_samples.squeeze()
     print(f"Shape after squeeze: {posterior_samples.shape}")
-
     if posterior_samples.ndim > 2:
         posterior_samples = posterior_samples[:, 0, :]
         print(f"Shape after indexing: {posterior_samples.shape}")
@@ -111,7 +111,6 @@ def run_arima_benchmark(y, train_size=150, output_path="pdmarima.png"):
     forecasts = arima.predict(n_periods=test.shape[0])
     mape = mean_absolute_percentage_error(test, forecasts)
     print(f"Mean Absolute Percentage Error (MAPE): {mape:.2f}%")
-
     x_test = np.arange(test.shape[0])
     plt.figure(figsize=(10, 6))
     plt.plot(x_test, test, color="red", label="Actual")
@@ -128,18 +127,14 @@ def run_arima_benchmark(y, train_size=150, output_path="pdmarima.png"):
 def main():
     x, y = simulate_time_series()
     plot_observed_data(x, y)
-
     model, trace = fit_bayesian_random_walk(y)
     plot_model_trace(trace)
-
     posterior_predictive = sample_posterior_predictive(model, trace)
     posterior_samples = prepare_posterior_samples(posterior_predictive)
     posterior_mean, lower_bound, upper_bound = summarize_posterior(posterior_samples)
     plot_posterior_forecast(x, y, posterior_mean, lower_bound, upper_bound)
-
     mape = mean_absolute_percentage_error(y, posterior_mean)
     print(f"Mean Absolute Percentage Error (MAPE): {mape:.2f}%")
-
     run_arima_benchmark(y)
 
 

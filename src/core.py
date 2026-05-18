@@ -1,15 +1,11 @@
 """Core functions for Bayesian forecasting with Orbit and Prophet."""
 
-import logging
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
-# Configure logging
-logging.basicConfig(level=logging.INFO, format="%(message)s")
 
 
 def prepare_forecast_data(df: pd.DataFrame, date_col: str, value_col: str) -> pd.Series:
@@ -25,7 +21,6 @@ def calculate_forecast_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict:
     mse = np.mean((y_true - y_pred) ** 2)
     mae = np.mean(np.abs(y_true - y_pred))
     mape = np.mean(np.abs((y_true - y_pred) / y_true)) * 100
-
     return {"mse": mse, "mae": mae, "rmse": np.sqrt(mse), "mape": mape}
 
 
@@ -41,7 +36,6 @@ def plot_forecast_comparison(
         return
 
     fig, ax = plt.subplots(figsize=(10, 6))
-
     time = np.arange(len(actual))
     ax.plot(time, actual, label="Actual", color="#4A90A4", linewidth=1.2)
     ax.plot(
@@ -60,10 +54,8 @@ def plot_forecast_comparison(
         linewidth=1.2,
         linestyle="--",
     )
-
     ax.set_xlabel("Time")
     ax.set_ylabel("Value")
     ax.legend(loc="best")
-
     plt.savefig(output_path, dpi=100, bbox_inches="tight")
     plt.close()

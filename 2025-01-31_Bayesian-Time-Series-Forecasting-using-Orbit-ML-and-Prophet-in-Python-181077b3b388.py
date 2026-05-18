@@ -1,6 +1,5 @@
 # Description: Short example for Bayesian Time Series Forecasting using Orbit ML and Prophet in Python.
 
-
 import logging
 from dataclasses import dataclass
 from pathlib import Path
@@ -166,7 +165,6 @@ predictions[["prediction", "prediction_5", "prediction_95"]].head()
 # SMAPE: 0.6695273556170346
 # RMSE: 64.91185978677316
 
-
 # Prophet / Orbit
 
 signalplot.apply(font_family="serif")
@@ -262,20 +260,15 @@ def main(plot: bool = False):
     cfg = Config()
     ensure_cmdstan()
     df = load_df(cfg)
-
     results = {}
     preds = {}
-
     p_mae, (p_true, p_pred) = rolling_origin_prophet(df, cfg)
     results["Prophet mean MAE"] = p_mae
     preds["Prophet"] = (p_true, p_pred)
-
     o_mae, (o_true, o_pred) = rolling_origin_orbit(df, cfg)
     results["Orbit DLT mean MAE"] = o_mae
     preds["Orbit DLT"] = (o_true, o_pred)
-
     logger.info("\n".join(f"{k}: {v}" for k, v in results.items()))
-
     if plot:
         plt.figure(figsize=(9, 4))
         plt.plot(df["date"], df["value"], label="history", alpha=0.6)

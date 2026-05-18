@@ -15,7 +15,6 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 # Prophet / Orbit
 import cmdstanpy
-from orbit.diagnostics.metrics import smape
 from orbit.models import DLT
 from prophet import Prophet
 
@@ -112,20 +111,15 @@ def main(plot: bool = False):
     cfg = Config()
     ensure_cmdstan()
     df = load_df(cfg)
-
     results = {}
     preds = {}
-
     p_mae, (p_true, p_pred) = rolling_origin_prophet(df, cfg)
     results["Prophet mean MAE"] = p_mae
     preds["Prophet"] = (p_true, p_pred)
-
     o_mae, (o_true, o_pred) = rolling_origin_orbit(df, cfg)
     results["Orbit DLT mean MAE"] = o_mae
     preds["Orbit DLT"] = (o_true, o_pred)
-
     logger.info("\n".join(f"{k}: {v}" for k, v in results.items()))
-
     if plot:
         plt.figure(figsize=(9, 4))
         plt.plot(df["date"], df["value"], label="history", alpha=0.6)

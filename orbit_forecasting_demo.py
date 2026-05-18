@@ -34,7 +34,6 @@ logging.basicConfig(level=logging.INFO, format="%(message)s")
 def load_sample_data() -> pd.DataFrame:
     """
     Load sample insurance claims data from Orbit.
-
     Returns:
         DataFrame with 'date' and 'value' columns
     """
@@ -57,7 +56,6 @@ def train_dlt_model(
 ) -> tuple[DLT, pd.DataFrame]:
     """
     Train a DLT (Dynamic Linear Trend) model.
-
     Args:
         data: DataFrame with 'date' and 'value' columns
         seasonality: Seasonality period (52 for weekly data)
@@ -74,10 +72,8 @@ def train_dlt_model(
         damped=damped,
         regressor_col=regressor_col,
     )
-
     model.fit(train_df=data)
     predictions = model.predict(df=data)
-
     return model, predictions
 
 
@@ -86,7 +82,6 @@ def train_ktr_model(
 ) -> tuple[KTR, pd.DataFrame]:
     """
     Train a KTR (Kernel Trend Regression) model.
-
     Args:
         data: DataFrame with 'date' and 'value' columns
         seasonality: Seasonality period (52 for weekly data)
@@ -101,10 +96,8 @@ def train_ktr_model(
         seasonality=seasonality,
         level_knot_prior=level_knot_prior,
     )
-
     model.fit(train_df=data)
     predictions = model.predict(df=data)
-
     return model, predictions
 
 
@@ -118,7 +111,6 @@ def evaluate_forecast(
 ) -> dict[str, float]:
     """
     Calculate forecast evaluation metrics.
-
     Args:
         true_values: Actual values
         predicted_values: Predicted values
@@ -128,14 +120,12 @@ def evaluate_forecast(
     """
     smape_value = smape(true_values, predicted_values)
     rmse_value = rmse(true_values, predicted_values)
-
     return {"smape": smape_value, "rmse": rmse_value}
 
 
 def log_metrics(metrics: dict[str, float], model_name: str) -> None:
     """
     Log forecast metrics.
-
     Args:
         metrics: Dictionary of metrics
         model_name: Name of the model
@@ -158,7 +148,6 @@ def plot_forecast_with_intervals(
 ) -> None:
     """
     Plot forecast with prediction intervals using Orbit's built-in plotting.
-
     Args:
         data: Original data DataFrame
         predictions: Predictions DataFrame
@@ -168,7 +157,6 @@ def plot_forecast_with_intervals(
     plot_predicted_data(
         data, predictions, date_col="date", actual_col="value", pred_col="prediction"
     )
-
     if output_path:
         plt.savefig(output_path, dpi=300, bbox_inches="tight")
         plt.close()
@@ -184,7 +172,6 @@ def plot_forecast_custom(
 ) -> None:
     """
     Plot forecast with custom formatting.
-
     Args:
         data: Original data DataFrame
         predictions: Predictions DataFrame
@@ -195,12 +182,8 @@ def plot_forecast_custom(
         return
 
     fig, ax = plt.subplots(figsize=(12, 6))
-
     # Plot actual values
-    ax.plot(
-        data["date"], data["value"], label="Actual", color="#4A90A4", linewidth=1.2
-    )
-
+    ax.plot(data["date"], data["value"], label="Actual", color="#4A90A4", linewidth=1.2)
     # Plot predictions
     ax.plot(
         predictions["date"],
@@ -210,12 +193,8 @@ def plot_forecast_custom(
         linewidth=1.2,
         linestyle="--",
     )
-
     # Plot prediction intervals if available
-    if (
-        "prediction_5" in predictions.columns
-        and "prediction_95" in predictions.columns
-    ):
+    if "prediction_5" in predictions.columns and "prediction_95" in predictions.columns:
         ax.fill_between(
             predictions["date"],
             predictions["prediction_5"],
@@ -228,7 +207,6 @@ def plot_forecast_custom(
     ax.set_xlabel("Date")
     ax.set_ylabel("Value")
     ax.legend(loc="best")
-
     if output_path:
         plt.savefig(output_path, dpi=100, bbox_inches="tight")
         plt.close()
@@ -245,18 +223,14 @@ def plot_forecast_custom(
 def demo_basic_dlt(data: pd.DataFrame, output_dir: Path) -> None:
     """Demonstrate basic DLT model."""
     logging.info("Demo 1: Basic DLT Model")
-
     model, predictions = train_dlt_model(data, seasonality=52)
-
     logging.info("Prediction Intervals (first 5 rows):")
     logging.info(
         f"\n{predictions[['prediction', 'prediction_5', 'prediction_95']].head()}"
     )
-
     # Evaluate
     metrics = evaluate_forecast(data["value"], predictions["prediction"])
     log_metrics(metrics, "Basic DLT")
-
     # Plot
     plot_forecast_custom(
         data,
@@ -269,13 +243,10 @@ def demo_basic_dlt(data: pd.DataFrame, output_dir: Path) -> None:
 def demo_damped_dlt(data: pd.DataFrame, output_dir: Path) -> None:
     """Demonstrate DLT model with damped trend."""
     logging.info("Demo 2: DLT Model with Damped Trend")
-
     model, predictions = train_dlt_model(data, seasonality=52, damped=True)
-
     # Evaluate
     metrics = evaluate_forecast(data["value"], predictions["prediction"])
     log_metrics(metrics, "Damped DLT")
-
     # Plot
     plot_forecast_custom(
         data,
@@ -288,13 +259,10 @@ def demo_damped_dlt(data: pd.DataFrame, output_dir: Path) -> None:
 def demo_ktr_model(data: pd.DataFrame, output_dir: Path) -> None:
     """Demonstrate KTR (Kernel Trend Regression) model."""
     logging.info("Demo 3: KTR (Kernel Trend Regression) Model")
-
     model, predictions = train_ktr_model(data, seasonality=52, level_knot_prior=0.5)
-
     # Evaluate
     metrics = evaluate_forecast(data["value"], predictions["prediction"])
     log_metrics(metrics, "KTR")
-
     # Plot
     plot_forecast_custom(
         data,
@@ -307,25 +275,20 @@ def demo_ktr_model(data: pd.DataFrame, output_dir: Path) -> None:
 def demo_external_regressors(data: pd.DataFrame, output_dir: Path) -> None:
     """Demonstrate DLT model with external regressors."""
     logging.info("Demo 4: DLT Model with External Regressors")
-
     # Add simulated recession indicator
     # In practice, this would be real economic data
     data_with_regressor = data.copy()
     data_with_regressor["recession"] = [
         1 if i % 12 < 3 else 0 for i in range(len(data_with_regressor))
     ]
-
     logging.info("Added 'recession' regressor (simulated)")
     logging.info(f"Recession periods: {data_with_regressor['recession'].sum()}")
-
     model, predictions = train_dlt_model(
         data_with_regressor, seasonality=52, regressor_col=["recession"]
     )
-
     # Evaluate
     metrics = evaluate_forecast(data_with_regressor["value"], predictions["prediction"])
     log_metrics(metrics, "DLT with Regressors")
-
     # Plot
     plot_forecast_custom(
         data_with_regressor,
@@ -338,25 +301,20 @@ def demo_external_regressors(data: pd.DataFrame, output_dir: Path) -> None:
 def compare_models(data: pd.DataFrame, output_dir: Path, plot: bool = False) -> None:
     """Compare different model configurations."""
     logging.info("Model Comparison")
-
     models = {}
     predictions_dict = {}
-
     # Basic DLT
     _, pred_basic = train_dlt_model(data, seasonality=52, damped=False)
     models["Basic DLT"] = evaluate_forecast(data["value"], pred_basic["prediction"])
     predictions_dict["Basic DLT"] = pred_basic
-
     # Damped DLT
     _, pred_damped = train_dlt_model(data, seasonality=52, damped=True)
     models["Damped DLT"] = evaluate_forecast(data["value"], pred_damped["prediction"])
     predictions_dict["Damped DLT"] = pred_damped
-
     # KTR
     _, pred_ktr = train_ktr_model(data, seasonality=52)
     models["KTR"] = evaluate_forecast(data["value"], pred_ktr["prediction"])
     predictions_dict["KTR"] = pred_ktr
-
     # Log comparison
     logging.info("Model Performance Comparison:")
     logging.info(f"{'Model':<20} {'SMAPE':<15} {'RMSE':<15}")
@@ -366,11 +324,9 @@ def compare_models(data: pd.DataFrame, output_dir: Path, plot: bool = False) -> 
     # Plot comparison
     if plot:
         fig, ax = plt.subplots(figsize=(12, 6))
-
         ax.plot(
             data["date"], data["value"], label="Actual", color="#4A90A4", linewidth=1.5
         )
-
         colors = ["#D4A574", "#8B6F9E", "#E8A87C"]
         for i, (name, pred) in enumerate(predictions_dict.items()):
             ax.plot(
@@ -385,7 +341,6 @@ def compare_models(data: pd.DataFrame, output_dir: Path, plot: bool = False) -> 
         ax.set_xlabel("Date")
         ax.set_ylabel("Value")
         ax.legend(loc="best")
-
         plt.savefig(output_dir / "model_comparison.png", dpi=100, bbox_inches="tight")
         plt.close()
 
@@ -400,16 +355,13 @@ def main():
     # Create output directory
     output_dir = Path("images")
     output_dir.mkdir(exist_ok=True, parents=True)
-
     logging.info("Orbit for Bayesian Time Series Forecasting in Python")
-
     # Load sample data
     logging.info("Loading sample insurance claims data...")
     data = load_sample_data()
     logging.info(f"Loaded {len(data)} observations")
     logging.info(f"Date range: {data['date'].min()} to {data['date'].max()}")
     logging.info(f"First few rows:\n{data.head()}")
-
     # Run demonstrations
     try:
         demo_basic_dlt(data, output_dir)
@@ -417,7 +369,6 @@ def main():
         demo_ktr_model(data, output_dir)
         demo_external_regressors(data, output_dir)
         compare_models(data, output_dir)
-
         logging.info(f"All demonstrations complete! Figures saved to {output_dir}")
 
     except Exception as e:

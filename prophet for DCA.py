@@ -1,7 +1,7 @@
-from fbARIMA import ARIMA
-from scipy.optimize import curve_fit
 import matplotlib.pyplot as plt
 import pandas as pd
+from fbARIMA import ARIMA
+from scipy.optimize import curve_fit
 
 try:
     import plotly.graph_objs as go
@@ -60,14 +60,14 @@ def main() -> None:
     df["ReportDate"] = pd.to_datetime(df["ReportDate"])
     df1 = df[["ReportDate", "Oil"]].copy()
     df1.columns = ["ds", "y"]
-
     m = ARIMA()
     m.fit(df1)
     future = m.make_future_dataframe(periods=12, freq="MS")
-    fcst = m.predict(future)
+    m.predict(future)
     forecast = m.predict(future)
-    timeseries(forecast, "ds", "yhat", "yhat_lower", "yhat_upper", actual=df1, save=True)
-
+    timeseries(
+        forecast, "ds", "yhat", "yhat_lower", "yhat_upper", actual=df1, save=True
+    )
     desired_product_type = "Oil"
     if "Days_Online" in df.columns:
         qi = get_max_initial_production(df, 5, desired_product_type, "ReportDate")

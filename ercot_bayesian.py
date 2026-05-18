@@ -52,7 +52,7 @@ class TimeSeriesBNN(PyroModule):
         mu = self.output(x).squeeze(-1)
         sigma = pyro.sample("sigma", dist.Gamma(1.0, 1.0))
         with pyro.plate("data", x.shape[0]):
-            obs = pyro.sample("obs", dist.Normal(mu, sigma), obs=y)
+            pyro.sample("obs", dist.Normal(mu, sigma), obs=y)
         return mu
 
 
@@ -88,7 +88,7 @@ def bayesian_arima(df, forecast_horizon=25):
 
 
 def bayesian_bdlm(df):
-    with pm.Model() as model:
+    with pm.Model():
         sigma = pm.HalfNormal("sigma", sigma=1)
         trend_sigma = pm.HalfNormal("trend_sigma", sigma=0.1)
         seasonal_sigma = pm.HalfNormal("seasonal_sigma", sigma=0.1)
@@ -97,7 +97,7 @@ def bayesian_bdlm(df):
         seasonal = pm.Normal("seasonal", mu=0, sigma=seasonal_sigma, shape=period)
         idx = np.arange(len(df)) % period
         mu = trend + seasonal[idx]
-        y = pm.Normal("y", mu=mu, sigma=sigma, observed=df["values"])
+        pm.Normal("y", mu=mu, sigma=sigma, observed=df["values"])
         trace = pm.sample(2000, tune=1000, return_inferencedata=False)
     trend_pred = np.mean(trace["trend"], axis=0)
     seasonal_pred = np.mean(trace["seasonal"], axis=0)
@@ -164,7 +164,7 @@ def bayesian_sts(df, forecast_horizon=25):
         start=df.index[-1], periods=forecast_horizon + 1, freq="H"
     )[1:]
     historical_index = df.index[-(forecast_horizon + 25) :]
-    historical_values = df["values"].values[-(forecast_horizon + 25) :]
+    df["values"].values[-(forecast_horizon + 25) :]
     plot_forecast(
         df.loc[historical_index], forecast_index, forecast_mean, forecast_std, "BSTS"
     )
@@ -182,7 +182,7 @@ def calculate_metrics(y_true, y_pred):
 
 
 def implement_bdlm(data):
-    with pm.Model() as model:
+    with pm.Model():
         sigma = pm.HalfNormal("sigma", sigma=1)
         trend_sigma = pm.HalfNormal("trend_sigma", sigma=0.1)
         seasonal_sigma = pm.HalfNormal("seasonal_sigma", sigma=0.1)
@@ -191,7 +191,7 @@ def implement_bdlm(data):
         seasonal = pm.Normal("seasonal", mu=0, sigma=seasonal_sigma, shape=period)
         idx = np.arange(len(data)) % period
         mu = trend + seasonal[idx]
-        y = pm.Normal("y", mu=mu, sigma=sigma, observed=data["values"])
+        pm.Normal("y", mu=mu, sigma=sigma, observed=data["values"])
         trace = pm.sample(2000, tune=1000, return_inferencedata=False)
     trend_pred = np.mean(trace["trend"], axis=0)
     seasonal_pred = np.mean(trace["seasonal"], axis=0)
@@ -276,91 +276,60 @@ def prepare_data(data, lookback=7):
     return (torch.FloatTensor(X), torch.FloatTensor(y))
 
 
-def main() -> None:
+def main_alt() -> None:
     df = pd.read_csv("ercot_load_data.csv", parse_dates=["date"])
-
     df.set_index("date", inplace=True)
-
     df = df.resample("h").mean().dropna()
-
     y = df["values"].values
-
     specification = {
         "ar_order": 1,
         "local_trend": {"local_level": True},
         "sigma_prior": np.std(y, ddof=1),
         "initial_value": y[0],
     }
-
     model = pybsts.PyBsts(
         "gaussian",
         specification,
         {"ping": 10, "niter": 100, "forecast_horizon": 25, "seed": 1, "burn": 10},
     )
-
     model.fit(y)
-
     plt.figure(figsize=(15, 8))
-
     plt.plot(df.index, df["values"], label="Actual")
-
     plt.title("BSTS Forecast")
-
     plt.xlabel("Time")
-
     plt.ylabel("Demand")
-
     plt.grid(false)
-
     plt.tight_layout()
-
     plt.savefig("bsts_forecast.png")
-
     plt.show()
-
     df = pd.read_csv("ercot_load_data.csv", parse_dates=["date"])
-
     df.set_index("date", inplace=True)
-
     df = df.resample("h").mean().dropna()
-
     y = df["values"].values
-
     specification = {
         "ar_order": 1,
         "local_trend": {"local_level": True},
         "sigma_prior": np.std(y, ddof=1),
         "initial_value": y[0],
     }
-
     model = pybsts.PyBsts(
         "gaussian",
         specification,
         {"ping": 10, "niter": 100, "burn": 10, "forecast_horizon": 25, "seed": 1},
     )
-
     model.fit(y, seed=1)
-
     forecast_horizon = 25
-
     forecast = model.predict(seed=1)
-
     forecast_mean = np.mean(forecast, axis=0)
-
     forecast_std = np.std(forecast, axis=0)
-
     forecast_index = pd.date_range(
         start=df.index[-1], periods=forecast_horizon + 1, freq="h"
     )[1:]
-
     plt.figure(figsize=(15, 8))
-
     plt.plot(df.index, df["values"], label="Actual", color="blue")
-
     plt.plot(
         forecast_index, forecast_mean, label="Forecast", color="red", linestyle="--"
     )
-
     plt.fill_between(
         forecast_index,
         forecast_mean - 1.96 * forecast_std,
@@ -369,88 +338,50 @@ def main() -> None:
         alpha=0.2,
         label="95% Confidence Interval",
     )
-
     plt.title("BSTS Forecast")
-
     plt.xlabel("Time")
-
     plt.ylabel("Demand")
-
     plt.legend()
-
     plt.grid(False)
-
     plt.tight_layout()
-
     plt.savefig("pybsts_forecast.png")
-
     plt.show()
-
     predictions = implement_bdlm(df)
-
     plt.figure(figsize=(15, 8))
-
     plt.plot(df.index, df["values"], label="Actual")
-
     plt.plot(df.index, predictions, label="BDLM Predictions")
-
     plt.title("BDLM Forecast")
-
     plt.xlabel("Time")
-
     plt.ylabel("Demand")
-
     plt.legend()
-
     plt.grid(False)
-
     plt.tight_layout()
-
     plt.savefig("bdlm_forecast.png")
-
     plt.show()
-
     df = pd.read_csv("ercot_load_data.csv", parse_dates=["date"])
-
     df.set_index("date", inplace=True)
-
     df = df.resample("h").mean().dropna()
-
     X_train, y_train = prepare_data(df)
-
     model = TimeSeriesBNN()
-
     guide = AutoDiagonalNormal(model)
-
     adam = Adam({"lr": 0.01})
-
     svi = SVI(model, guide, adam, loss=Trace_ELBO())
-
     num_epochs = 1000
-
     progress_bar = trange(num_epochs)
-
     for epoch in progress_bar:
         loss = svi.step(X_train, y_train)
         if epoch % 100 == 0:
             progress_bar.set_description(f"Loss: {loss / len(X_train):.4f}")
 
     forecast_horizon = 25
-
     X_test = X_train[-forecast_horizon:]
-
     mean_pred, std_pred = predict_bnn(model, guide, X_test)
-
     forecast_index = pd.date_range(
         start=df.index[-forecast_horizon - 1], periods=forecast_horizon + 1, freq="h"
     )[1:]
-
     plt.figure(figsize=(15, 8))
-
     plt.plot(df.index, df["values"], label="Actual", color="blue")
-
     plt.plot(forecast_index, mean_pred, label="Forecast", color="red", linestyle="--")
-
     plt.fill_between(
         forecast_index,
         mean_pred - 1.96 * std_pred,
@@ -459,29 +390,17 @@ def main() -> None:
         alpha=0.2,
         label="95% Confidence Interval",
     )
-
     plt.title("BNN Forecast with Pyro")
-
     plt.xlabel("Time")
-
     plt.ylabel("Demand")
-
     plt.legend()
-
     plt.grid(False)
-
     plt.tight_layout()
-
     plt.savefig("bnn_pyro_forecast.png")
-
     plt.show()
-
     df = pd.read_csv("ercot_load_data.csv", parse_dates=["date"])
-
     df.set_index("date", inplace=True)
-
     df = df.resample("h").mean().dropna()
-
     arima = pmd.auto_arima(
         df["values"],
         start_p=0,
@@ -496,27 +415,18 @@ def main() -> None:
         suppress_warnings=True,
         stepwise=True,
     )
-
     barima_pred = arima.predict_in_sample()
-
-    barima_std = np.ones_like(barima_pred) * np.sqrt(arima.arima_res_.mse)
-
+    np.ones_like(barima_pred) * np.sqrt(arima.arima_res_.mse)
     forecast_horizon = 25
-
     barima_forecast, conf_int = arima.predict(
         n_periods=forecast_horizon, return_conf_int=True
     )
-
     forecast_index = pd.date_range(
         start=df.index[-1], periods=forecast_horizon + 1, freq="h"
     )[1:]
-
     plt.figure(figsize=(15, 8))
-
     plt.plot(df.index, df["values"], label="Actual", color="blue")
-
     plt.plot(df.index, barima_pred, label="In-sample Predictions", color="green")
-
     plt.plot(
         forecast_index,
         barima_forecast,
@@ -524,7 +434,6 @@ def main() -> None:
         color="red",
         linestyle="--",
     )
-
     plt.fill_between(
         forecast_index,
         conf_int[:, 0],
@@ -533,37 +442,21 @@ def main() -> None:
         alpha=0.2,
         label="95% Confidence Interval",
     )
-
     plt.title("Bayesian ARIMA Forecast")
-
     plt.xlabel("Time")
-
     plt.ylabel("Demand")
-
     plt.legend()
-
     plt.grid(False)
-
     plt.tight_layout()
-
     plt.savefig("barima_forecast.png")
-
     plt.show()
-
     main()
-
     main()
-
     main()
-
     bayesian_arima(df)
-
     bayesian_arima(df)
-
     bayesian_nn(df)
-
     bayesian_bdlm(df)
-
     bayesian_sts(df)
 
 

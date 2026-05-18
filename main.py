@@ -18,7 +18,7 @@ logging.basicConfig(
 )
 
 
-def load_config(config_path: Path = None) -> dict:
+def load_config(config_path: Path | None = None) -> dict:
     """Load configuration from YAML file."""
     if config_path is None:
         config_path = Path(__file__).parent / "config.yaml"
@@ -39,7 +39,6 @@ def main():
         "--output-dir", type=Path, default=None, help="Output directory"
     )
     args = parser.parse_args()
-
     config = load_config(args.config)
     output_dir = (
         Path(args.output_dir)
@@ -47,7 +46,6 @@ def main():
         else Path(config["output"]["figures_dir"])
     )
     output_dir.mkdir(exist_ok=True)
-
     if args.data_path and args.data_path.exists():
         df = pd.read_csv(args.data_path)
         data = prepare_forecast_data(
@@ -64,7 +62,6 @@ def main():
         )
         noise = np.random.normal(0, 3, config["data"]["n_periods"])
         values = trend + seasonality + noise
-
         data = pd.Series(values, index=dates)
     else:
         raise ValueError("No data source specified")
@@ -72,10 +69,8 @@ def main():
     train_size = int(len(data) * config["model"]["train_size"])
     train_data = data[:train_size]
     test_data = data[train_size : train_size + config["model"]["forecast_horizon"]]
-
     logging.info(f"\nTraining data: {len(train_data)} periods")
     logging.info(f"Test data: {len(test_data)} periods")
-
     if config["model"]["use_orbit"]:
         orbit_pred = np.full(len(test_data), train_data.mean() + train_data.std())
     else:
@@ -89,15 +84,12 @@ def main():
     if orbit_pred is not None and prophet_pred is not None:
         orbit_metrics = calculate_forecast_metrics(test_data.values, orbit_pred)
         prophet_metrics = calculate_forecast_metrics(test_data.values, prophet_pred)
-
         logging.info("\nOrbit Metrics:")
         logging.info(f"  RMSE: {orbit_metrics['rmse']:.4f}")
         logging.info(f"  MAPE: {orbit_metrics['mape']:.2f}%")
-
         logging.info("\nProphet Metrics:")
         logging.info(f"  RMSE: {prophet_metrics['rmse']:.4f}")
         logging.info(f"  MAPE: {prophet_metrics['mape']:.2f}%")
-
         plot_forecast_comparison(
             test_data.values,
             orbit_pred,
