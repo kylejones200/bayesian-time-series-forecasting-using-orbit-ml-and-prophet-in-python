@@ -24,7 +24,7 @@ uv run python orbit_forecasting_demo.py
 | `Orbit for Time Series.py` | Orbit and Prophet on iClaims and monthly sunspot data (`SN_m_tot_V2.0.csv`, `monthly-sunspots.csv`) |
 | `Bayesian Time Series example.py` | PyMC Bayesian random walk with an ARIMA benchmark |
 | `ercot_bayesian.py` | Bayesian forecast of ERCOT load (`ercot_load_data.csv`) |
-| `prophet.py` | KLM passenger series (`klm.csv`) with fbARIMA |
+| `prophet_klm_passengers.py` | KLM passenger series (`klm.csv`) with fbARIMA |
 | `prophet for DCA.py` | Hyperbolic decline-curve fit alongside fbARIMA |
 | `2025-01-31_…-181077b3b388.py` | Code from the article as published |
 
