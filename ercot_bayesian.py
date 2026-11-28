@@ -6,6 +6,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from pathlib import Path
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 try:
     import pmdarima as pmd
 except ImportError:

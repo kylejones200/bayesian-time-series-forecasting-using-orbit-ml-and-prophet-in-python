@@ -5,6 +5,9 @@ import numpy as np
 import pandas as pd
 from fbARIMA import ARIMA
 from sklearn.metrics import mean_squared_error
+from pathlib import Path
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 
 def mda(actual: np.ndarray, predicted: np.ndarray):

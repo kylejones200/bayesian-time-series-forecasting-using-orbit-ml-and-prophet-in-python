@@ -8,6 +8,10 @@ from orbit.diagnostics.metrics import rmse, smape
 from orbit.diagnostics.plot import plot_predicted_data
 from orbit.models import DLT, KTR
 from orbit.utils.dataset import load_iclaims
+from pathlib import Path
+import matplotlib.pyplot as plt
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 
 def main():

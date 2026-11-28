@@ -8,29 +8,28 @@ Most time series tutorials end with a point forecast — a single line that exte
 
 > *I originally built this with Facebook's Prophet. Since then, I learned a lot about the limits to Prophet and I would not recommend it as a production solution. The conclusion section explains why.*
 
-## Project Structure
+## How to run
 
-```
-.
-├── README.md           # This file
-├── main.py            # Main entry point
-├── config.yaml        # Configuration file
-├── requirements.txt   # Python dependencies
-├── src/               # Core functions
-│   ├── core.py        # Forecasting functions
-│   └── plotting.py    # Tufte-style plotting utilities
-├── tests/             # Unit tests
-├── data/              # Data files
-└── images/            # Generated plots and figures
+Install the locked environment, then run any of the article scripts:
+
+```bash
+uv sync
+uv run python orbit_forecasting_demo.py
 ```
 
-## Configuration
+| Script | What it shows |
+|---|---|
+| `orbit_forecasting_demo.py` | Orbit DLT and KTR on the iClaims dataset bundled with orbit-ml |
+| `orbit-ml.py`, `Orbit for Bayesian Time Series Forecasting in Python.py` | Orbit DLT/KTR forecasts on iClaims |
+| `Orbit for Time Series.py` | Orbit and Prophet on iClaims and monthly sunspot data (`SN_m_tot_V2.0.csv`, `monthly-sunspots.csv`) |
+| `Bayesian Time Series example.py` | PyMC Bayesian random walk with an ARIMA benchmark |
+| `ercot_bayesian.py` | Bayesian forecast of ERCOT load (`ercot_load_data.csv`) |
+| `prophet.py` | KLM passenger series (`klm.csv`) with fbARIMA |
+| `prophet for DCA.py` | Hyperbolic decline-curve fit alongside fbARIMA |
+| `2025-01-31_…-181077b3b388.py` | Code from the article as published |
 
-Edit `config.yaml` to customize:
-- Data source or synthetic generation
-- Forecast horizon
-- Model selection (Orbit, Prophet)
-- Output settings
+The notebooks (`*.ipynb`) are the interactive versions of the same scripts. Plots use the shared
+matplotlib style in `article.mplstyle`. Scripts that read a CSV expect it in the working directory.
 
 ## Bayesian Forecasting
 
@@ -48,7 +47,6 @@ Edit `config.yaml` to customize:
 
 ## Caveats
 
-- By default, generates synthetic time series data.
 - Full implementations require orbit-ml and prophet packages.
 - Model performance depends on data characteristics.
 

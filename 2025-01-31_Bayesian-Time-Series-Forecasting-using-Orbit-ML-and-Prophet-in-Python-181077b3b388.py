@@ -8,13 +8,14 @@ import cmdstanpy
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import signalplot
 from data_io import read_csv
 from orbit.diagnostics.metrics import smape
 from orbit.models import DLT
 from prophet import Prophet
 from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import TimeSeriesSplit
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(
@@ -167,8 +168,6 @@ print(predictions_orbit[["prediction", "prediction_5", "prediction_95"]].head())
 
 # Prophet / Orbit
 
-signalplot.apply(font_family="serif")
-
 
 @dataclass
 class Config:
@@ -275,7 +274,7 @@ def main(plot: bool = False):
         for name, (yt, yp) in preds.items():
             plt.plot(yp.index, yp.values, label=f"{name} last fold")
         plt.legend()
-        signalplot.save("eia_orbit_prophet_last_fold.png")
+        plt.savefig("eia_orbit_prophet_last_fold.png")
 
 
 if __name__ == "__main__":
