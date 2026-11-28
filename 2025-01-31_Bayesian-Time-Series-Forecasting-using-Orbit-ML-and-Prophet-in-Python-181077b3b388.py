@@ -155,7 +155,7 @@ logger.info("\nProphet Prediction Intervals:")
 logger.info(predictions_prophet[["yhat", "yhat_lower", "yhat_upper"]].head())
 
 # Extract prediction intervals
-predictions[["prediction", "prediction_5", "prediction_95"]].head()
+print(predictions_orbit[["prediction", "prediction_5", "prediction_95"]].head())
 
 # Orbit Test Set Metrics:
 # SMAPE: 1.2577330909302515
