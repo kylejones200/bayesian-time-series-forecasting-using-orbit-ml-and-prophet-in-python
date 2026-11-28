@@ -5,9 +5,10 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import signalplot
 from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import TimeSeriesSplit
+
+plt.style.use(Path(__file__).resolve().parent.parent / "article.mplstyle")
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -19,8 +20,6 @@ from orbit.models import DLT
 from prophet import Prophet
 
 np.random.seed(42)
-signalplot.apply(font_family="serif")
-
 
 @dataclass
 class Config:
@@ -126,7 +125,7 @@ def main(plot: bool = False):
         for name, (yt, yp) in preds.items():
             plt.plot(yp.index, yp.values, label=f"{name} last fold")
         plt.legend()
-        signalplot.save("eia_orbit_prophet_last_fold.png")
+        plt.savefig("eia_orbit_prophet_last_fold.png")
 
 
 if __name__ == "__main__":

@@ -10,6 +10,9 @@ from orbit.diagnostics.plot import plot_predicted_data
 from orbit.models import DLT
 from orbit.utils.dataset import load_iclaims
 from prophet import Prophet
+from pathlib import Path
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 
 def rmse(actual, predicted):

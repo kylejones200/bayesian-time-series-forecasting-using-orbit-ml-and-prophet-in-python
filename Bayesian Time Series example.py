@@ -8,6 +8,9 @@ import numpy as np
 import pmdarima as pmd
 import pymc as pm
 from pmdarima import model_selection
+from pathlib import Path
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 
 def simulate_time_series(n=200, seed=42):

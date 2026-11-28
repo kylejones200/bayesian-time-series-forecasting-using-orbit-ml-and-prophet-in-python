@@ -2,6 +2,9 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from fbARIMA import ARIMA
 from scipy.optimize import curve_fit
+from pathlib import Path
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 try:
     import plotly.graph_objs as go

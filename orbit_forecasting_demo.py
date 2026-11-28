@@ -23,6 +23,8 @@ from orbit.diagnostics.metrics import rmse, smape
 from orbit.models import DLT, KTR
 from orbit.utils.dataset import load_iclaims
 
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
+
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
